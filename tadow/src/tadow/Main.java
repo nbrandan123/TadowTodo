@@ -8,10 +8,12 @@ import java.awt.EventQueue;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.ArrayList;
 import java.util.List;
-
+import java.awt.Dimension;
+import java.awt.GridBagConstraints;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -112,55 +114,91 @@ public class Main {
 	 * Build the login card
 	 */
 	private void initLoginCard() {
-		cardLogin = new JPanel();
-		cardLogin.setLayout(null);
+		// Outer panel: a GridBagLayout with a single child and no constraints
+		// keeps that child centered as the window is resized.
+		cardLogin = new JPanel(new GridBagLayout());
 
+		JPanel form = new JPanel(new GridBagLayout());
+		GridBagConstraints gbc = new GridBagConstraints();
+		gbc.insets = new Insets(4, 8, 4, 8);
+
+		// Title (spans both columns)
 		JLabel lblLoginTitle = new JLabel("Tadow");
 		lblLoginTitle.setFont(new Font("Tahoma", Font.PLAIN, 20));
 		lblLoginTitle.setHorizontalAlignment(SwingConstants.CENTER);
-		lblLoginTitle.setBounds(323, 37, 115, 35);
-		cardLogin.add(lblLoginTitle);
+		gbc.gridx = 0;
+		gbc.gridy = 0;
+		gbc.gridwidth = 2;
+		gbc.insets = new Insets(0, 8, 24, 8);
+		form.add(lblLoginTitle, gbc);
+
+		// Labels
+		gbc.gridwidth = 1;
+		gbc.insets = new Insets(4, 8, 0, 8);
+		gbc.anchor = GridBagConstraints.WEST;
 
 		JLabel lblLoginUN = new JLabel("Username:");
 		lblLoginUN.setFont(new Font("Tahoma", Font.PLAIN, 14));
-		lblLoginUN.setBounds(220, 118, 94, 35);
-		cardLogin.add(lblLoginUN);
+		gbc.gridx = 0;
+		gbc.gridy = 1;
+		form.add(lblLoginUN, gbc);
 
 		JLabel lblLoginPW = new JLabel("Password:");
 		lblLoginPW.setFont(new Font("Tahoma", Font.PLAIN, 14));
-		lblLoginPW.setBounds(418, 118, 94, 35);
-		cardLogin.add(lblLoginPW);
+		gbc.gridx = 1;
+		form.add(lblLoginPW, gbc);
 
-		lblLoginStatus = new JLabel("");
-		lblLoginStatus.setHorizontalAlignment(SwingConstants.CENTER);
-		lblLoginStatus.setBounds(228, 289, 310, 14);
-		cardLogin.add(lblLoginStatus);
+		// Text fields
+		gbc.insets = new Insets(0, 8, 16, 8);
+		gbc.fill = GridBagConstraints.HORIZONTAL;
+		gbc.weightx = 1.0;
 
-		txtLoginUN = new JTextField();
-		txtLoginUN.setBounds(220, 151, 126, 27);
-		cardLogin.add(txtLoginUN);
-		txtLoginUN.setColumns(10);
+		txtLoginUN = new JTextField(12);
+		gbc.gridx = 0;
+		gbc.gridy = 2;
+		form.add(txtLoginUN, gbc);
 
-		txtLoginPW = new JPasswordField();
-		txtLoginPW.setColumns(10);
-		txtLoginPW.setBounds(418, 151, 126, 27);
-		cardLogin.add(txtLoginPW);
+		txtLoginPW = new JPasswordField(12);
+		gbc.gridx = 1;
+		form.add(txtLoginPW, gbc);
 
 		// Pressing Enter in either box logs in
 		txtLoginUN.addActionListener(e -> doLogin());
 		txtLoginPW.addActionListener(e -> doLogin());
 
+		// Buttons (stacked, centered, spanning both columns)
 		JButton btnLogin = new JButton("Login");
 		btnLogin.addActionListener(e -> doLogin());
-		btnLogin.setBounds(328, 218, 110, 27);
-		cardLogin.add(btnLogin);
+		btnLogin.setPreferredSize(new Dimension(110, 27));
 
 		JButton btnSignUp = new JButton("Sign Up");
 		btnSignUp.addActionListener(e -> doSignUp());
-		btnSignUp.setBounds(328, 251, 110, 27);
-		cardLogin.add(btnSignUp);
+		btnSignUp.setPreferredSize(new Dimension(110, 27));
+
+		gbc.gridx = 0;
+		gbc.gridwidth = 2;
+		gbc.fill = GridBagConstraints.NONE;
+		gbc.anchor = GridBagConstraints.CENTER;
+		gbc.insets = new Insets(2, 8, 2, 8);
+
+		gbc.gridy = 3;
+		form.add(btnLogin, gbc);
+		gbc.gridy = 4;
+		form.add(btnSignUp, gbc);
+
+		// Status message
+		lblLoginStatus = new JLabel(" ");
+		lblLoginStatus.setHorizontalAlignment(SwingConstants.CENTER);
+		gbc.gridy = 5;
+		gbc.insets = new Insets(12, 8, 0, 8);
+		form.add(lblLoginStatus, gbc);
+
+		cardLogin.add(form);
 	}
 
+	/**
+	 * Attempt to log the user in
+	 */
 	private void doLogin() {
 		String un = txtLoginUN.getText().trim();
 		String pw = new String(txtLoginPW.getPassword());
@@ -174,6 +212,9 @@ public class Main {
 		}
 	}
 
+	/**
+	 * Attempt to create a new account
+	 */
 	private void doSignUp() {
 		String un = txtLoginUN.getText().trim();
 		String pw = new String(txtLoginPW.getPassword());
@@ -185,6 +226,9 @@ public class Main {
 		}
 	}
 
+	/**
+	 * Log user out and clear the data from window
+	 */
 	private void doLogout() {
 		SQLite.UserSession.clear();
 		listModel.clear();
@@ -210,10 +254,16 @@ public class Main {
 	// Data loading
 	// =====================================================================
 
+	/**
+	 * Method to check which list is selected
+	 */
 	private TDList getSelectedList() {
 		return toDoListsView.getSelectedValue();
 	}
 
+	/**
+	 * Method to check which task is selected
+	 */
 	private Task getSelectedTask() {
 		int row = table.getSelectedRow();
 		return (row >= 0 && row < currentTasks.size()) ? currentTasks.get(row) : null;
@@ -223,7 +273,7 @@ public class Main {
 	 * Reload the lists for the logged-in user into the shared list model, then
 	 * select the list with the given id (if there is one).
 	 */
-	private void refreshLists(int reselectId) {
+	public void refreshLists(int reselectId) {
 		listModel.clear();
 		int select = -1;
 		int i = 0;
@@ -489,7 +539,30 @@ public class Main {
 		toolBar.add(lblUser);
 		toolBar.add(javax.swing.Box.createHorizontalGlue());
 		JButton btnLogout = new JButton("Logout");
+		JButton btnDeleteUser = new JButton("Delete Account");
 		btnLogout.addActionListener(e -> doLogout());
+		btnDeleteUser.addActionListener(e -> {
+			String currentUser = SQLite.UserSession.getUserName();
+			int answer = JOptionPane.showConfirmDialog(frame,
+					"Delete \"" + currentUser + "\" and all of its data?", "Delete list",
+					JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+			if (answer == JOptionPane.YES_OPTION) {
+				if (SQLite.deleteUser(currentUser)) {
+					SQLite.UserSession.clear();
+					listModel.clear();
+					taskModel.setRowCount(0);
+					currentTasks.clear();
+					showDetails(null);
+					txtLoginUN.setText("");
+					txtLoginPW.setText("");
+					lblLoginStatus.setText("Account successfully deleted.");
+					cards.show(frame.getContentPane(), CARD_LOGIN);
+				} else {
+					JOptionPane.showMessageDialog(frame, "Could not remove your account.");
+				}
+			}
+		});
+		toolBar.add(btnDeleteUser);;
 		toolBar.add(btnLogout);
 		cardMain.add(toolBar, BorderLayout.NORTH);
 	}

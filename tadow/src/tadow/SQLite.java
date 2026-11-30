@@ -171,11 +171,33 @@ public class SQLite {
 	// Users
 	// ------------------------------------------------------------------
 
+	/**
+	 * Adds user to the database on sign up
+	 */
 	public static boolean signup(String username, String password) {
 		if (username == null || username.isBlank() || password == null || password.isEmpty()) {
 			return false;
 		}
 
+		// Check if user exists within database first
+		String sql_check = "SELECT id, password FROM users WHERE name = ?";
+		
+		try (Connection conn = DriverManager.getConnection(URL);
+				var pstmt = conn.prepareStatement(sql_check)) {
+			pstmt.setString(1, username);
+			try (ResultSet rs = pstmt.executeQuery()) {
+				if (rs.next()) {
+					System.out.println("Signup failed!");
+					return false;
+				}
+			}
+		} catch (SQLException e) {
+			System.err.println(e.getMessage());
+			return false;
+		}
+		
+
+		// If not, then proceed with sign up
 		String sql = "INSERT INTO users(name,password) VALUES(?,?)";
 
 		try (Connection conn = DriverManager.getConnection(URL);
@@ -191,6 +213,9 @@ public class SQLite {
 		}
 	}
 
+	/**
+	 * Verify if the user is in the database, then log them in
+	 */
 	public static boolean login(String username, String password) {
 		if (username == null || password == null) {
 			return false;
@@ -233,10 +258,9 @@ public class SQLite {
 		}
 	}
 
-	public static boolean removeAccount(String username, String password) {
-		throw new UnsupportedOperationException("Not yet implemented");
-	}
-
+	/**
+	 * Get the user's unique ID from the database
+	 */
 	public static int getUserID(String username) {
 		int userID = -1;
 		if (username == null) {
@@ -301,6 +325,9 @@ public class SQLite {
 		}
 	}
 
+	/**
+	 * Get lists from the database that are associated with the user's unique ID
+	 */
 	public static ArrayList<TDList> getListsForUser(String username) {
 		ArrayList<TDList> lists = new ArrayList<>();
 		int userID = getUserID(username);
@@ -351,7 +378,9 @@ public class SQLite {
 		return listID;
 	}
 
-	/** Saves the name, description and sharing info of an existing list. */
+	/** 
+	 *Saves the name, description and sharing info of an existing list.
+	 */
 	public static boolean updateList(TDList list) {
 		int listID = getListID(list);
 		if (listID == -1) {
@@ -373,7 +402,9 @@ public class SQLite {
 		}
 	}
 
-	/** Deletes a list and all of its tasks. */
+	/** 
+	 * Deletes a list and all of its tasks. 
+	 */
 	public static boolean deleteList(TDList list) {
 		int listID = getListID(list);
 		if (listID == -1) {
@@ -437,6 +468,9 @@ public class SQLite {
 		}
 	}
 
+	/**
+	 * Grabs the tasks in the database that are associated with the list's unique ID
+	 */
 	public static ArrayList<Task> getTasksForList(TDList list) {
 		ArrayList<Task> tasks = new ArrayList<>();
 		int listID = getListID(list);
@@ -491,6 +525,9 @@ public class SQLite {
 		}
 	}
 
+	/**
+	 * Deletes a task from the database based on the one currently selected
+	 */
 	public static boolean deleteTask(Task task) {
 		if (task.getId() <= 0) {
 			return false;
@@ -501,6 +538,31 @@ public class SQLite {
 			return pstmt.executeUpdate() == 1;
 		} catch (SQLException e) {
 			System.err.println(e.getMessage());
+			return false;
+		}
+	}
+	
+	/**
+	 * Deletes a user's account and all associated lists/tasks
+	 */
+	public static boolean deleteUser(String user) {
+		ArrayList<TDList> listsToDel = getListsForUser(user);
+		
+		for (TDList markedlist : listsToDel) {
+			deleteList(markedlist);
+		}
+		
+		if (getListsForUser(user).size() == 0) {
+			try (Connection conn = DriverManager.getConnection(URL);
+					var pstmt = conn.prepareStatement("DELETE FROM users WHERE id = ?")) {
+				pstmt.setInt(1, getUserID(user));
+				return pstmt.executeUpdate() == 1;
+			} catch (SQLException e) {
+				System.err.println(e.getMessage());
+				return false;
+			}
+		}
+		else {
 			return false;
 		}
 	}

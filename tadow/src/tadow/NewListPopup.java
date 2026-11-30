@@ -11,7 +11,6 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
@@ -28,8 +27,8 @@ public class NewListPopup extends JDialog {
 
 	private JTextField textNewListTitle;
 	private JTextField textNewListDesc;
-	private JTextField textNewListTeam;
-	private JRadioButton rdbtnNewListTeam;
+	//private JTextField textNewListTeam;
+	//private JRadioButton rdbtnNewListTeam;
 
 	/**
 	 * @param owner   window the dialog is centered on (Main's frame)
@@ -67,20 +66,20 @@ public class NewListPopup extends JDialog {
 		JLabel lblSpacer = new JLabel("");
 		contentPanel.add(lblSpacer);
 
-		rdbtnNewListTeam = new JRadioButton("Team Share");
-		contentPanel.add(rdbtnNewListTeam);
+	//	rdbtnNewListTeam = new JRadioButton("Team Share");
+	//	contentPanel.add(rdbtnNewListTeam);
 
-		JLabel lblNewListTeam = new JLabel("Team Name:");
-		lblNewListTeam.setHorizontalAlignment(SwingConstants.RIGHT);
-		contentPanel.add(lblNewListTeam);
+	//	JLabel lblNewListTeam = new JLabel("Team Name:");
+	//	lblNewListTeam.setHorizontalAlignment(SwingConstants.RIGHT);
+	//	contentPanel.add(lblNewListTeam);
 
-		textNewListTeam = new JTextField();
-		contentPanel.add(textNewListTeam);
-		textNewListTeam.setColumns(10);
+	//	textNewListTeam = new JTextField();
+	//	contentPanel.add(textNewListTeam);
+	//	textNewListTeam.setColumns(10);
 
 		// The team name only matters when the list is shared
-		textNewListTeam.setEnabled(false);
-		rdbtnNewListTeam.addActionListener(e -> textNewListTeam.setEnabled(rdbtnNewListTeam.isSelected()));
+	//	textNewListTeam.setEnabled(false);
+	//	rdbtnNewListTeam.addActionListener(e -> textNewListTeam.setEnabled(rdbtnNewListTeam.isSelected()));
 
 		JPanel buttonPane = new JPanel();
 		buttonPane.setLayout(new FlowLayout(FlowLayout.RIGHT));
@@ -100,9 +99,9 @@ public class NewListPopup extends JDialog {
 		if (existing != null) {
 			textNewListTitle.setText(existing.getlTitle());
 			textNewListDesc.setText(existing.getlDesc());
-			rdbtnNewListTeam.setSelected(existing.isShared());
-			textNewListTeam.setText(existing.getTeamName());
-			textNewListTeam.setEnabled(existing.isShared());
+			//rdbtnNewListTeam.setSelected(existing.isShared());
+			//textNewListTeam.setText(existing.getTeamName());
+			//textNewListTeam.setEnabled(existing.isShared());
 		}
 	}
 
@@ -113,18 +112,18 @@ public class NewListPopup extends JDialog {
 			return;
 		}
 
-		boolean shared = rdbtnNewListTeam.isSelected();
-		String team = shared ? textNewListTeam.getText().trim() : "";
-		if (shared && team.isEmpty()) {
-			JOptionPane.showMessageDialog(this, "Please enter a team name for a shared list.");
-			return;
-		}
+		//boolean shared = rdbtnNewListTeam.isSelected();
+		//String team = shared ? textNewListTeam.getText().trim() : "";
+		//if (shared && team.isEmpty()) {
+		//	JOptionPane.showMessageDialog(this, "Please enter a team name for a shared list.");
+		//	return;
+		//}
 
 		// Build the list to save; the existing object is only used for its id
 		TDList toSave = new TDList(nTitle);
 		toSave.setlDesc(textNewListDesc.getText().trim());
-		toSave.setShared(shared);
-		toSave.setTeamName(team);
+		//toSave.setShared(shared);
+		//toSave.setTeamName(team);
 
 		boolean ok;
 		if (existing == null) {
@@ -142,6 +141,7 @@ public class NewListPopup extends JDialog {
 		if (onSaved != null) {
 			onSaved.accept(toSave);
 		}
+		
 		dispose();
 	}
 }
