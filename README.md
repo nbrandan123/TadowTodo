@@ -6,3 +6,10 @@ The main use case for this application is a user setting personal tasks. First, 
 ## System requirements specification 
 * Java IDE
 * Internet Access 
+
+## Authors
+* Brandan Newsom
+* Taj Okonkwo
+* Noah Turner
+
+*Comments, documentation, and code generated in part by GitHub Copilot*
